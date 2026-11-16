@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "3eac96f486d8f0fa27c5ecfbcb60f5d5",
+  "content-hash": "4b06df59593b28282f9abf38d144576b",
   "packages": [
     {
       "name": "aternos/codex",
@@ -98,16 +98,16 @@
     },
     {
       "name": "aternos/codex-minecraft",
-      "version": "v5.3.0",
+      "version": "v6.0.0",
       "source": {
         "type": "git",
         "url": "https://github.com/aternosorg/codex-minecraft.git",
-        "reference": "d7fb6a30b8dbe9d9f73c97e4ad7927a45c3173e9"
+        "reference": "d7ff1388a7707d25b80d3104d27b38328021dea0"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/aternosorg/codex-minecraft/zipball/d7fb6a30b8dbe9d9f73c97e4ad7927a45c3173e9",
-        "reference": "d7fb6a30b8dbe9d9f73c97e4ad7927a45c3173e9",
+        "url": "https://api.github.com/repos/aternosorg/codex-minecraft/zipball/d7ff1388a7707d25b80d3104d27b38328021dea0",
+        "reference": "d7ff1388a7707d25b80d3104d27b38328021dea0",
         "shasum": ""
       },
       "require": {
@@ -137,10 +137,10 @@
       "description": "PHP library to read, parse, print and analyse Minecraft log files.",
       "support": {
         "issues": "https://github.com/aternosorg/codex-minecraft/issues",
-        "source": "https://github.com/aternosorg/codex-minecraft/tree/v5.3.0"
+        "source": "https://github.com/aternosorg/codex-minecraft/tree/v6.0.0"
       },
-      "time": "2026-08-10T12:35:28+00:00",
-      "published-time": "2026-10-13T13:09:11+00:00"
+      "time": "2026-11-16T13:17:45+00:00",
+      "published-time": "2026-11-16T13:38:37+00:00"
     },
     {
       "name": "aternos/sherlock",
@@ -191,16 +191,16 @@
     },
     {
       "name": "mongodb/mongodb",
-      "version": "2.5.0",
+      "version": "2.5.1",
       "source": {
         "type": "git",
-        "url": "https://github.com/mongodb/mongo-php-library",
-        "reference": "d70875dbb897a1cc7de15b6d21ceed43706f1937"
+        "url": "https://github.com/mongodb/mongo-php-library.git",
+        "reference": "f5fdaaf13c0f8f9b3e59ba52a47d430533858843"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/mongodb/mongo-php-library/zipball/d70875dbb897a1cc7de15b6d21ceed43706f1937",
-        "reference": "d70875dbb897a1cc7de15b6d21ceed43706f1937",
+        "url": "https://api.github.com/repos/mongodb/mongo-php-library/zipball/f5fdaaf13c0f8f9b3e59ba52a47d430533858843",
+        "reference": "f5fdaaf13c0f8f9b3e59ba52a47d430533858843",
         "shasum": ""
       },
       "require": {
@@ -216,6 +216,7 @@
       },
       "require-dev": {
         "doctrine/coding-standard": "^12.0",
+        "phpstan/phpstan": "2.3.3",
         "phpunit/phpunit": "^10.5.35",
         "rector/rector": "~2.6.4",
         "squizlabs/php_codesniffer": "^3.7",
@@ -261,8 +262,12 @@
         "mongodb",
         "persistence"
       ],
-      "time": "2026-09-29T12:27:47+00:00",
-      "published-time": "2026-09-29T12:54:21+00:00"
+      "support": {
+        "issues": "https://github.com/mongodb/mongo-php-library/issues",
+        "source": "https://github.com/mongodb/mongo-php-library/tree/2.5.1"
+      },
+      "time": "2026-11-05T23:29:27+00:00",
+      "published-time": "2026-11-06T07:31:28+00:00"
     },
     {
       "name": "psr/log",
@@ -398,16 +403,16 @@
     },
     {
       "name": "symfony/polyfill-php85",
-      "version": "v1.43.0",
+      "version": "v1.44.0",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/polyfill-php85.git",
-        "reference": "86a42cbcc07adc331481a5ab310a4024bfc227f6"
+        "reference": "94c794cb5ba51784bc259f11e9f128593297d8dc"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/polyfill-php85/zipball/86a42cbcc07adc331481a5ab310a4024bfc227f6",
-        "reference": "86a42cbcc07adc331481a5ab310a4024bfc227f6",
+        "url": "https://api.github.com/repos/symfony/polyfill-php85/zipball/94c794cb5ba51784bc259f11e9f128593297d8dc",
+        "reference": "94c794cb5ba51784bc259f11e9f128593297d8dc",
         "shasum": ""
       },
       "require": {
@@ -454,7 +459,7 @@
         "shim"
       ],
       "support": {
-        "source": "https://github.com/symfony/polyfill-php85/tree/v1.43.0"
+        "source": "https://github.com/symfony/polyfill-php85/tree/v1.44.0"
       },
       "funding": [
         {
@@ -474,8 +479,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-09-25T15:46:47+00:00",
-      "published-time": "2026-09-30T10:23:32+00:00"
+      "time": "2026-10-30T15:20:09+00:00",
+      "published-time": "2026-11-15T14:20:22+00:00"
     }
   ],
   "packages-dev": [],
