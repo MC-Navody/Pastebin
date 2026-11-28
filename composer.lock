@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "4b06df59593b28282f9abf38d144576b",
+  "content-hash": "501e21dca9736cfc9bdecaf1925d3eb0",
   "packages": [
     {
       "name": "aternos/codex",
@@ -98,16 +98,16 @@
     },
     {
       "name": "aternos/codex-minecraft",
-      "version": "v6.0.0",
+      "version": "v6.1.0",
       "source": {
         "type": "git",
         "url": "https://github.com/aternosorg/codex-minecraft.git",
-        "reference": "d7ff1388a7707d25b80d3104d27b38328021dea0"
+        "reference": "6bfb205cd6ce426268e2b7ef2a4cd7e34185c74f"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/aternosorg/codex-minecraft/zipball/d7ff1388a7707d25b80d3104d27b38328021dea0",
-        "reference": "d7ff1388a7707d25b80d3104d27b38328021dea0",
+        "url": "https://api.github.com/repos/aternosorg/codex-minecraft/zipball/6bfb205cd6ce426268e2b7ef2a4cd7e34185c74f",
+        "reference": "6bfb205cd6ce426268e2b7ef2a4cd7e34185c74f",
         "shasum": ""
       },
       "require": {
@@ -137,10 +137,10 @@
       "description": "PHP library to read, parse, print and analyse Minecraft log files.",
       "support": {
         "issues": "https://github.com/aternosorg/codex-minecraft/issues",
-        "source": "https://github.com/aternosorg/codex-minecraft/tree/v6.0.0"
+        "source": "https://github.com/aternosorg/codex-minecraft/tree/v6.1.0"
       },
-      "time": "2026-11-16T13:17:45+00:00",
-      "published-time": "2026-11-16T13:38:37+00:00"
+      "time": "2026-11-25T13:28:22+00:00",
+      "published-time": "2026-11-25T13:59:26+00:00"
     },
     {
       "name": "aternos/sherlock",
