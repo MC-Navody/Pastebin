@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "501e21dca9736cfc9bdecaf1925d3eb0",
+  "content-hash": "9230d88342b77c1f69e83c85c649d0de",
   "packages": [
     {
       "name": "aternos/codex",
@@ -98,20 +98,20 @@
     },
     {
       "name": "aternos/codex-minecraft",
-      "version": "v6.1.0",
+      "version": "v7.0.0",
       "source": {
         "type": "git",
         "url": "https://github.com/aternosorg/codex-minecraft.git",
-        "reference": "6bfb205cd6ce426268e2b7ef2a4cd7e34185c74f"
+        "reference": "d08afa5e41018d7a2bb7520e3aa3193ce5216862"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/aternosorg/codex-minecraft/zipball/6bfb205cd6ce426268e2b7ef2a4cd7e34185c74f",
-        "reference": "6bfb205cd6ce426268e2b7ef2a4cd7e34185c74f",
+        "url": "https://api.github.com/repos/aternosorg/codex-minecraft/zipball/d08afa5e41018d7a2bb7520e3aa3193ce5216862",
+        "reference": "d08afa5e41018d7a2bb7520e3aa3193ce5216862",
         "shasum": ""
       },
       "require": {
-        "aternos/codex": "^v4.1.0",
+        "aternos/codex": "^4.1.0",
         "ext-json": "*",
         "php": ">=8.4.0"
       },
@@ -132,15 +132,19 @@
         {
           "name": "Matthias",
           "email": "matthias@aternos.org"
+        },
+        {
+          "name": "Paul Vogel",
+          "email": "paul@aternos.org"
         }
       ],
       "description": "PHP library to read, parse, print and analyse Minecraft log files.",
       "support": {
         "issues": "https://github.com/aternosorg/codex-minecraft/issues",
-        "source": "https://github.com/aternosorg/codex-minecraft/tree/v6.1.0"
+        "source": "https://github.com/aternosorg/codex-minecraft/tree/v7.0.0"
       },
-      "time": "2026-11-25T13:28:22+00:00",
-      "published-time": "2026-11-25T13:59:26+00:00"
+      "time": "2026-12-02T16:01:17+00:00",
+      "published-time": "2026-12-02T16:12:39+00:00"
     },
     {
       "name": "aternos/sherlock",
@@ -191,22 +195,22 @@
     },
     {
       "name": "mongodb/mongodb",
-      "version": "2.5.1",
+      "version": "2.6.0",
       "source": {
         "type": "git",
         "url": "https://github.com/mongodb/mongo-php-library.git",
-        "reference": "f5fdaaf13c0f8f9b3e59ba52a47d430533858843"
+        "reference": "f2f2433ce30d3bc0920212a834adc85fee647adf"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/mongodb/mongo-php-library/zipball/f5fdaaf13c0f8f9b3e59ba52a47d430533858843",
-        "reference": "f5fdaaf13c0f8f9b3e59ba52a47d430533858843",
+        "url": "https://api.github.com/repos/mongodb/mongo-php-library/zipball/f2f2433ce30d3bc0920212a834adc85fee647adf",
+        "reference": "f2f2433ce30d3bc0920212a834adc85fee647adf",
         "shasum": ""
       },
       "require": {
         "composer-runtime-api": "^2.0",
         "ext-mongodb": "^2.5",
-        "php": "^8.1",
+        "php": "^8.2",
         "psr/log": "^1.1.4|^2|^3",
         "symfony/polyfill-php84": "^1.38",
         "symfony/polyfill-php85": "^1.33"
@@ -216,9 +220,9 @@
       },
       "require-dev": {
         "doctrine/coding-standard": "^12.0",
-        "phpstan/phpstan": "2.3.3",
-        "phpunit/phpunit": "^10.5.35",
-        "rector/rector": "~2.6.4",
+        "phpstan/phpstan": "2.3.4",
+        "phpunit/phpunit": "^11.5.32",
+        "rector/rector": "2.8.3",
         "squizlabs/php_codesniffer": "^3.7",
         "vimeo/psalm": "~6.14.2"
       },
@@ -264,10 +268,10 @@
       ],
       "support": {
         "issues": "https://github.com/mongodb/mongo-php-library/issues",
-        "source": "https://github.com/mongodb/mongo-php-library/tree/2.5.1"
+        "source": "https://github.com/mongodb/mongo-php-library/tree/2.6.0"
       },
-      "time": "2026-11-05T23:29:27+00:00",
-      "published-time": "2026-11-06T07:31:28+00:00"
+      "time": "2026-12-15T11:43:09+00:00",
+      "published-time": "2026-12-16T12:48:07+00:00"
     },
     {
       "name": "psr/log",

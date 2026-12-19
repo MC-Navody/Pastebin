@@ -431,6 +431,7 @@ $config = Config::getInstance();
         <h3>Úspěch <span class="content-type">application/json</span></h3>
         <pre class="api-code">
 {
+  "success": true,
   "id": "name/type",
   "name": "Název softwaru, např. Vanilla",
   "type": "Název typu, např. Server Log",
@@ -517,6 +518,7 @@ $config = Config::getInstance();
         <h3>Úspěch <span class="content-type">application/json</span></h3>
         <pre class="api-code">
 {
+  "success": true,
   "id": "name/type",
   "name": "Název softwaru, např. Vanilla",
   "type": "Název typu, např. Server Log",
@@ -583,6 +585,7 @@ $config = Config::getInstance();
         <h3>Úspěch <span class="content-type">application/json</span></h3>
         <pre class="api-code">
 {
+  "success": true,
   "storageTime": 7776000,
   "maxLength": 10485760,
   "maxLines": 25000
