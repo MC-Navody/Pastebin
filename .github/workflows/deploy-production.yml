@@ -1,0 +1,155 @@
+name: Produkční nasazení
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  verify-branch:
+    name: Ověření větve main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Kontrola, že nasazení běží z větve main
+        env:
+          CURRENT_REF: ${{ github.ref }}
+        run: |
+          if [ "$CURRENT_REF" != "refs/heads/main" ]; then
+            echo "Produkční nasazení lze spustit pouze z větve main (aktuální ref: $CURRENT_REF)." >&2
+            exit 1
+          fi
+
+  deploy:
+    name: Nasazení (production)
+    needs: verify-branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://log.mcnavody.eu
+
+    steps:
+      - name: Připojení k serveru a nasazení
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          APP_DIR: /opt/mclogs
+          COMPOSE_SERVICE: mclogs
+          DEPLOY_BRANCH: main
+          DEPLOY_SHA: ${{ github.sha }}
+          FRONTEND_HOST: log.mcnavody.eu
+          API_HOST: api.mcnavody.eu
+          LOCAL_PORT: '8081'
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          fingerprint: ${{ vars.SERVER_SSH_FINGERPRINT }}
+          command_timeout: 15m
+          envs: APP_DIR,COMPOSE_SERVICE,DEPLOY_BRANCH,DEPLOY_SHA,FRONTEND_HOST,API_HOST,LOCAL_PORT
+          script: |
+            set -euo pipefail
+            cd "$APP_DIR"
+
+            echo "===> Stahuji změny z Git repozitáře..."
+            git fetch --prune origin "$DEPLOY_BRANCH"
+
+            echo "===> Aktualizuji zdrojový kód ($DEPLOY_SHA)..."
+            git checkout --force -B "$DEPLOY_BRANCH" "$DEPLOY_SHA"
+
+            if docker compose config 2>/dev/null | grep -q 'target: /app/vendor'; then
+              echo "Varování: v docker-compose.yml je připojený bind-mount na /app/vendor, který může přepsat závislosti sestavené v Docker image." >&2
+            fi
+
+            echo "===> Sestavuji Docker image ($COMPOSE_SERVICE)..."
+            docker compose build --pull "$COMPOSE_SERVICE"
+
+            echo "===> Restartuji kontejner ($COMPOSE_SERVICE)..."
+            docker compose up -d --no-deps --force-recreate "$COMPOSE_SERVICE"
+
+            echo "===> Čekám, až bude kontejner $COMPOSE_SERVICE připraven..."
+            container_id="$(docker compose ps -q "$COMPOSE_SERVICE")"
+            if [ -z "$container_id" ]; then
+              echo "Kontejner služby $COMPOSE_SERVICE neběží." >&2
+              exit 1
+            fi
+
+            healthy=0
+            for attempt in $(seq 1 20); do
+              has_healthcheck="$(docker inspect --format='{{if .State.Health}}yes{{end}}' "$container_id")"
+              if [ -n "$has_healthcheck" ]; then
+                status="$(docker inspect --format='{{.State.Health.Status}}' "$container_id")"
+                if [ "$status" = "healthy" ]; then
+                  healthy=1
+                  break
+                fi
+              else
+                status="$(docker inspect --format='{{.State.Status}}' "$container_id")"
+                if [ "$status" = "running" ]; then
+                  healthy=1
+                  break
+                fi
+              fi
+
+              if [ "$status" = "unhealthy" ] || [ "$status" = "exited" ] || [ "$status" = "dead" ]; then
+                echo "Kontejner skončil ve stavu: $status" >&2
+                docker compose logs --tail=50 "$COMPOSE_SERVICE" >&2
+                exit 1
+              fi
+
+              echo "Stav kontejneru ($attempt/20): $status, čekám 3 s..."
+              sleep 3
+            done
+
+            if [ "$healthy" -ne 1 ]; then
+              echo "Timeout při čekání na připravenost kontejneru $COMPOSE_SERVICE." >&2
+              docker compose logs --tail=50 "$COMPOSE_SERVICE" >&2
+              exit 1
+            fi
+
+            echo "===> Ověřuji dostupnost frontendu a API (127.0.0.1:$LOCAL_PORT)..."
+            smoke_ok=0
+            for attempt in 1 2 3 4 5; do
+              frontend_ok=0
+              api_ok=0
+
+              if curl --fail --silent --show-error --max-time 10 \
+                -H "Host: ${FRONTEND_HOST}" \
+                "http://127.0.0.1:${LOCAL_PORT}/" >/dev/null; then
+                frontend_ok=1
+              fi
+
+              if [ "$frontend_ok" -eq 1 ]; then
+                analyse_response=""
+                if analyse_response="$(curl --fail --silent --show-error --max-time 10 \
+                  -X POST \
+                  -H "Host: ${API_HOST}" \
+                  -H "Content-Type: application/json" \
+                  -d '{"content":"healthcheck"}' \
+                  "http://127.0.0.1:${LOCAL_PORT}/1/analyse")" \
+                  && printf '%s' "$analyse_response" | grep -q '"success":true'; then
+                  api_ok=1
+                fi
+              fi
+
+              if [ "$frontend_ok" -eq 1 ] && [ "$api_ok" -eq 1 ]; then
+                smoke_ok=1
+                break
+              fi
+
+              echo "Smoke test ($attempt/5) selhal (frontend=$frontend_ok, api=$api_ok), čekám 3 s..."
+              sleep 3
+            done
+
+            if [ "$smoke_ok" -ne 1 ]; then
+              echo "Healthcheck / smoke test selhal na 127.0.0.1:$LOCAL_PORT" >&2
+              docker compose logs --tail=50 "$COMPOSE_SERVICE" >&2
+              exit 1
+            fi
+
+            echo "Nasazení úspěšně dokončeno: https://$FRONTEND_HOST (API /1/analyse OK)"

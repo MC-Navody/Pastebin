@@ -1,0 +1,187 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  php-quality:
+    name: PHP syntaxe, Composer a smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout kódu
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Nastavení PHP 8.6
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.6'
+          extensions: mbstring
+          coverage: none
+
+      - name: Zjištění cesty Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer balíčků
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.6-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-8.6-composer-
+
+      - name: Validace composer.json
+        run: composer validate --no-check-publish
+
+      - name: Instalace Composer závislostí
+        run: >-
+          composer install
+          --no-dev
+          --no-interaction
+          --prefer-dist
+          --no-progress
+          --ignore-platform-req=ext-frankenphp
+          --ignore-platform-req=ext-mongodb
+
+      - name: Bezpečnostní audit Composer závislostí
+        run: composer audit --no-interaction
+
+      - name: Kontrola syntaxe PHP souborů
+        run: |
+          find src web worker.php build.php -name '*.php' -print0 \
+            | xargs -0 -n1 php -l
+
+      - name: Smoke test detekce, parsování a filtrů
+        run: |
+          php <<'PHP'
+          <?php
+          require 'vendor/autoload.php';
+
+          // 1. Krátký obyčejný text -> fallback na MinecraftLog (odhalí rozpor namespace)
+          $plain = (new \Aternos\Mclogs\Log())->setContent('f');
+          $plainCodex = $plain->getCodexLog();
+          if (get_class($plainCodex) !== \Aternos\Codex\Minecraft\Log\MinecraftLog::class) {
+              fwrite(STDERR, 'Expected MinecraftLog for plain text, got ' . get_class($plainCodex) . "\n");
+              exit(1);
+          }
+          if ($plain->getLinesCount() !== 1 || $plain->getErrorsCount() !== 0) {
+              fwrite(STDERR, "Unexpected line/error counts for plain text\n");
+              exit(1);
+          }
+          if ($plainCodex->getTitle() !== 'Neznámý log') {
+              fwrite(STDERR, 'Expected Czech title for plain text, got: ' . $plainCodex->getTitle() . "\n");
+              exit(1);
+          }
+
+          // 2. Paper v7 log s konzolovým prefixem, českým popisem problému i řešením
+          $paperText = "[12:00:00 INFO]: Starting minecraft server version 1.21.4\n"
+              . "[12:00:00 INFO]: This server is running Paper version 1.21.4\n"
+              . "[12:00:00 ERROR]: Error loading plugin: plugins/server.jar appears to be a server jar! Server jars do not belong in the plugin folder.";
+          $paper = (new \Aternos\Mclogs\Log())->setContent($paperText);
+          $paperCodex = $paper->getCodexLog();
+          if ($paperCodex->getId() !== 'paper/server' || count($paperCodex->getEntries()) !== 3) {
+              fwrite(STDERR, 'Paper v7 parsing failed: id=' . $paperCodex->getId() . ' entries=' . count($paperCodex->getEntries()) . "\n");
+              exit(1);
+          }
+          $problems = $paper->getAnalysis()->getProblems();
+          if (count($problems) < 1) {
+              fwrite(STDERR, "Expected at least 1 problem for Paper v7 log\n");
+              exit(1);
+          }
+          $problemMessage = $problems[0]->getMessage();
+          if (!str_contains($problemMessage, 'Serverový soubor .jar')) {
+              fwrite(STDERR, 'Expected Czech Paper v7 problem message, got: ' . $problemMessage . "\n");
+              exit(1);
+          }
+          $solutions = $problems[0]->getSolutions();
+          if (count($solutions) < 1 || !str_contains($solutions[0]->getMessage(), 'Odstraň soubor')) {
+              fwrite(STDERR, "Expected Czech solution message containing 'Odstraň soubor'\n");
+              exit(1);
+          }
+
+          // 3. Hytale log
+          $hytale = (new \Aternos\Mclogs\Log())->setContent('[2026/01/17 12:00:00   INFO]       [HytaleServer] Starting HytaleServer');
+          if (!$hytale->getCodexLog() instanceof \Aternos\Codex\Hytale\Log\HytaleServerLog) {
+              fwrite(STDERR, 'Hytale detection failed: ' . get_class($hytale->getCodexLog()) . "\n");
+              exit(1);
+          }
+
+          // 4. Filtry citlivých dat
+          $filtered = \Aternos\Mclogs\Filter\Filter::filterAll('  connect from 192.168.1.50  ');
+          if ($filtered !== 'connect from **.**.**.**') {
+              fwrite(STDERR, 'Filter test failed: ' . $filtered . "\n");
+              exit(1);
+          }
+
+          // 5. Existence všech Codex tříd odkazovaných v Detective a Deobfuscator
+          foreach ([
+              \Aternos\Codex\Minecraft\Log\MinecraftLog::class,
+              \Aternos\Codex\Minecraft\Log\Fabric\FabricLog::class,
+              \Aternos\Codex\Minecraft\Log\Vanilla\VanillaClientLog::class,
+              \Aternos\Codex\Minecraft\Log\Vanilla\VanillaCrashReportLog::class,
+              \Aternos\Codex\Minecraft\Log\Vanilla\VanillaLog::class,
+              \Aternos\Codex\Minecraft\Log\Vanilla\VanillaNetworkProtocolErrorReportLog::class,
+              \Aternos\Codex\Minecraft\Log\Vanilla\VanillaServerLog::class,
+              \Aternos\Codex\Hytale\Log\HytaleServerLog::class,
+              \Aternos\Codex\Hytale\Log\HytaleClientLog::class,
+          ] as $cls) {
+              if (!class_exists($cls)) {
+                  fwrite(STDERR, "Missing codex class: $cls\n");
+                  exit(1);
+              }
+          }
+
+          // 6. Validace lang/cs.json: validní JSON, shoda placeholderů a 100% pokrytí klíčů en.json
+          $en = json_decode(file_get_contents('vendor/aternos/codex-minecraft/lang/en.json'), true);
+          $vendorCs = json_decode(file_get_contents('vendor/aternos/codex-minecraft/lang/cs.json'), true);
+          $localCsRaw = file_get_contents('lang/cs.json');
+          $localCs = json_decode($localCsRaw, true);
+          if (!is_array($en) || !is_array($vendorCs) || !is_array($localCs) || json_last_error() !== JSON_ERROR_NONE) {
+              fwrite(STDERR, "Failed to parse translation JSON files\n");
+              exit(1);
+          }
+
+          $extractPlaceholders = static function (string $text): array {
+              preg_match_all('/\{\{[^}]+\}\}/', $text, $matches);
+              $placeholders = $matches[0] ?? [];
+              sort($placeholders);
+              return $placeholders;
+          };
+
+          foreach ($localCs as $key => $value) {
+              if (!is_string($value)) {
+                  fwrite(STDERR, "Non-string translation value for key: $key\n");
+                  exit(1);
+              }
+              if (isset($en[$key])) {
+                  $expected = $extractPlaceholders($en[$key]);
+                  $actual = $extractPlaceholders($value);
+                  if ($expected !== $actual) {
+                      fwrite(STDERR, "Placeholder mismatch for '$key': expected [" . implode(', ', $expected) . "], got [" . implode(', ', $actual) . "]\n");
+                      exit(1);
+                  }
+              }
+          }
+
+          $mergedCs = array_merge($vendorCs, $localCs);
+          $missingKeys = array_diff_key($en, $mergedCs);
+          if (!empty($missingKeys)) {
+              fwrite(STDERR, 'Missing Czech translations for keys: ' . implode(', ', array_keys($missingKeys)) . "\n");
+              exit(1);
+          }
+
+          echo "All smoke tests passed!\n";
+          PHP
